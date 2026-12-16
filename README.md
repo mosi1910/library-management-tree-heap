@@ -12,6 +12,12 @@ python3 src/main.py
 
 Use the numbered menu to add categories and books, search the catalog, print the category tree, place orders, or inspect the order heap. Choose option 12 to quit. The application stores its data in memory for the current session.
 
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
 ## Data structures
 
 - **Category tree.** Categories can contain books and subcategories. The application traverses the tree to find categories and display the hierarchy.

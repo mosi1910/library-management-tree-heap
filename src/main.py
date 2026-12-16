@@ -52,7 +52,7 @@ class Category(TreeNode):
         x = self.search_category(its_category_name)
         if x is not None:
             x.add_child(Category(sub_category_name))
-            print(f"\nSubcategory ({sub_category_name}) was successfully added to category ({category_name}).\n")
+            print(f"\nSubcategory ({sub_category_name}) was successfully added to category ({its_category_name}).\n")
         else:
             print("\nDidn't find such category !!!\n")
 
@@ -66,11 +66,19 @@ class Category(TreeNode):
         else:
             print("\nDidn't find such category !!!\n")
 
+    def all_books(self):
+        books = list(self.books)
+        for child in self.children:
+            books += child.all_books()
+        return books
+
     def delete_category(self, name):
         x = self.search_category(name)
-        if x is not None:
+        if x is not None and x.parent is None:
+            print("\nThe root category can't be deleted !!!\n")
+        elif x is not None:
             x.parent.children.remove(x)
-            for book in x.books:
+            for book in x.all_books():
                 general_book_list.remove(book)
             print(f"\nCategory {name} was successfully deleted.\n")
         else:
@@ -85,8 +93,8 @@ class Category(TreeNode):
                     general_book_list.remove(book)
                     print(f"\nBook {book_name} was successfully deleted from category {category_name}.\n")
                     break
-                else:
-                    print("\nDidn't find such book !!!\n")
+            else:
+                print("\nDidn't find such book !!!\n")
         else:
             print("\nDidn't find such category !!!\n")
 
@@ -168,7 +176,6 @@ def show_the_list():
 
 ########################################################################################
 if __name__ == '__main__':
-    t = timer()
     choice = 0
     while choice != 12:
         print("=== Welcome ===")
@@ -184,7 +191,11 @@ if __name__ == '__main__':
         print('10. List of Orders')
         print('11. Show the Library')
         print('12. Quit')
-        choice = int(input())
+        try:
+            choice = int(input())
+        except ValueError:
+            print("\nEnter a number from 1 to 12 !!!\n")
+            continue
         if choice == 1:
             category_name = input("Enter the name of category : ")
             add_category(category_name)
@@ -197,6 +208,9 @@ if __name__ == '__main__':
             writer = input("Enter author : ")
             price = input("Enter the price : ")
             category_of_book = input("Enter the name of category : ")
+            if not price.isdecimal():
+                print("\nThe price must be a whole number !!!\n")
+                continue
             root.add_book(book_name, writer, price, category_of_book)
         elif choice == 4:
             category_name = input("Enter the name of category : ")
@@ -213,21 +227,21 @@ if __name__ == '__main__':
                       "Price: " + book.price + "}")
         elif choice == 7:
             book_name = input("Enter the name of the book : ")
-            for i in range(len(general_book_list)):
-                if general_book_list[i].name == book_name:
-                    print('found!')
-                    print("{Name: " + general_book_list[i].name + "/" + "writer's name: " + general_book_list[
-                        i].writer_name + "/" + "price: " + general_book_list[i].price)
-                elif i == len(general_book_list) - 1:
-                    print('not found!')
+            found = [book for book in general_book_list if book.name == book_name]
+            for book in found:
+                print('found!')
+                print("{Name: " + book.name + " | " + "Author: " + book.writer_name +
+                      " | " + "Price: " + book.price + "}")
+            if not found:
+                print('not found!')
         elif choice == 8:
-            catgeory_name = input("Enter the category of the book : ")
+            category_name = input("Enter the category of the book : ")
             root.show_category_books(category_name)
         elif choice == 9:
             book_name = input("Enter the name of the book : ")
             for i in general_book_list:
                 if i.name == book_name:
-                    order = Order(t, i.name, i.writer_name, i.price)
+                    order = Order(timer(), i.name, i.writer_name, i.price)
                     ordering(order)
         elif choice == 10:
             show_the_list()
